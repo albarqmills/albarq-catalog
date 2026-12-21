@@ -17,6 +17,11 @@ button,input{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script>
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init','29084270347916901');fbq('track','PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=29084270347916901&ev=PageView&noscript=1" alt=""></noscript>
 </head>
 <body>
 
@@ -139,6 +144,7 @@ const order=TYPES.map(t=>t[0]);byName.forEach(a=>a.sort((x,y)=>order.indexOf(x.t
 let cart={};try{cart=JSON.parse(localStorage.getItem('albarq_cart')||'{}')}catch(e){}
 let type='all';
 const $=id=>document.getElementById(id);
+const px=(ev,p)=>{try{window.fbq&&fbq('track',ev,p)}catch(e){}};let sT;
 $('chips').innerHTML=TYPES.filter(t=>t[0]==='all'||D.some(o=>o.t===t[0])).map(t=>`<button data-t="${esc(t[0])}" aria-pressed="${t[0]==='all'}">${esc(t[1])}</button>`).join('');
 const optHTML=o=>{const q=cart[o.id]||0;return `<div class="opt"><div class="t">${esc(unitTxt(o))}${o.note?`<small>${esc(o.note)}</small>`:''}</div><div class="p">${money(o.p)}</div>${q?`<div class="qty"><button data-m="${o.id}" aria-label="إنقاص">−</button><span>${q}</span><button data-a="${o.id}" aria-label="زيادة">+</button></div>`:`<button class="add" data-a="${o.id}" aria-label="أضف ${esc(o.n)} ${esc(unitTxt(o))}">+</button>`}</div>`};
 const cardHTML=(n,opts)=>`<div class="card"><h3>${esc(n)}</h3>${opts.map(optHTML).join('')}</div>`;
@@ -168,14 +174,16 @@ function renderOrder(){
 }
 document.addEventListener('click',e=>{
   const a=e.target.closest('[data-a]'),m=e.target.closest('[data-m]'),ch=e.target.closest('[data-t]');
-  if(a){cart[a.dataset.a]=(cart[a.dataset.a]||0)+1;render()}
+  if(a){const o=D[a.dataset.a];cart[a.dataset.a]=(cart[a.dataset.a]||0)+1;px('AddToCart',{content_name:o.n+' – '+unitTxt(o),content_type:'product',content_ids:[String(o.id)],value:o.p,currency:'JOD'});render()}
   else if(m){cart[m.dataset.m]=Math.max(0,(cart[m.dataset.m]||0)-1);if(!cart[m.dataset.m])delete cart[m.dataset.m];render()}
   else if(ch){type=ch.dataset.t;document.querySelectorAll('#chips button').forEach(b=>b.setAttribute('aria-pressed',b===ch));render()}
 });
-$('q').addEventListener('input',render);
+$('q').addEventListener('input',()=>{render();clearTimeout(sT);const v=$('q').value.trim();if(v.length>1)sT=setTimeout(()=>px('Search',{search_string:v}),1200)});
 $('clr').addEventListener('click',()=>{$('q').value='';render();$('q').focus()});
 $('view').addEventListener('click',()=>{try{$('dlg').showModal()}catch(e){$('dlg').setAttribute('open','')}});
 $('close').addEventListener('click',()=>$('dlg').close());
+const waClick=()=>{const L=lines();if(L.length){px('InitiateCheckout',{value:+L.reduce((a,b)=>a+b.o.p*b.q,0).toFixed(2),currency:'JOD',num_items:L.reduce((a,b)=>a+b.q,0),content_ids:L.map(l=>String(l.o.id)),content_type:'product'})}else{px('Contact')}};
+$('wa').addEventListener('click',waClick);$('wa2').addEventListener('click',waClick);$('list').addEventListener('click',e=>{if(e.target.closest('.empty a'))px('Contact')});
 addEventListener('claude:export',e=>e.detail.setRows('#list',D.map(o=>({'الصنف':o.n,'العبوة':unitTxt(o),'السعر':money(o.p)}))));
 render();
 }
