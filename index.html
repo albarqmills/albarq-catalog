@@ -162,7 +162,7 @@ function render(){
   renderOrder();
 }
 function lines(){return Object.entries(cart).filter(([,q])=>q>0).map(([id,q])=>({o:D[id],q}))}
-function msg(){const R='\u200F';const L=lines();if(!L.length)return R+'مرحباً مطاحن البرق 👋\n'+R+'عندي استفسار عن منتجاتكم.';let t=0,n=0;const cur=v=>(+v).toFixed(2).replace(/\.?0+$/,'')+' دينار';const rows=L.map(({o,q},i)=>{t+=o.p*q;n+=q;return [R+'*'+(i+1)+'. '+o.n+'*',R+'العبوة: '+unitTxt(o),R+'الكمية: '+q,R+'السعر: '+cur(o.p*q)].join('\n')});return [R+'مرحباً مطاحن البرق 👋',R+'حابب أطلب الأصناف التالية:','',rows.join('\n\n'),'',R+'━━━━━━━━━━',R+'*عدد العبوات:* '+n,R+'*المجموع التقريبي:* '+cur(t),R+'━━━━━━━━━━','',R+'الاسم: ',R+'المنطقة / العنوان: ',R+'ملاحظات: '].join('\n')}
+function msg(){const R='\u200F';const L=lines();if(!L.length)return R+'مرحباً مطاحن البرق\n'+R+'عندي استفسار عن منتجاتكم.';let t=0,n=0;const cur=v=>(+v).toFixed(2).replace(/\.?0+$/,'')+' دينار';const rows=L.map(({o,q},i)=>{t+=o.p*q;n+=q;return [R+'*'+(i+1)+'. '+o.n+'*',R+'العبوة: '+unitTxt(o),R+'الكمية: '+q,R+'السعر: '+cur(o.p*q)].join('\n')});return [R+'مرحباً مطاحن البرق',R+'حابب أطلب الأصناف التالية:','',rows.join('\n\n'),'',R+'━━━━━━━━━━',R+'*عدد العبوات:* '+n,R+'*المجموع التقريبي:* '+cur(t),R+'━━━━━━━━━━','',R+'الاسم: ',R+'المنطقة / العنوان: ',R+'ملاحظات: '].join('\n')}
 function renderOrder(){
   try{localStorage.setItem('albarq_cart',JSON.stringify(cart))}catch(e){}
   const L=lines();const n=L.reduce((a,b)=>a+b.q,0);const t=L.reduce((a,b)=>a+b.o.p*b.q,0);
