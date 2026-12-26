@@ -34,6 +34,12 @@ header{background:var(--red);color:#fff;padding:14px 16px 18px}
 .how{max-width:760px;margin:12px auto 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;font-size:13px;line-height:1.35}
 .how div{background:rgba(255,255,255,.14);border-radius:12px;padding:8px}
 .how b{display:block;font-size:15px;color:#ffe9a8}
+.trade{max-width:760px;margin:12px auto 0;display:flex;align-items:center;gap:12px;background:#fff;color:var(--green);border-radius:14px;padding:10px 12px;text-decoration:none;border:2px solid var(--gold);box-shadow:0 4px 14px rgba(0,0,0,.15)}
+.trade .ic{flex:none;width:42px;height:42px;border-radius:12px;background:var(--gold);color:#fff;display:grid;place-items:center;font-size:22px}
+.trade .tx{flex:1;line-height:1.35}
+.trade .tx b{display:block;font-size:16px;color:var(--red)}
+.trade .tx span{font-size:13px;color:#4b5a52}
+.trade .go{flex:none;background:var(--wa);color:#fff;border-radius:10px;padding:8px 12px;font-weight:800;font-size:14px;white-space:nowrap}
 </style>
 <header>
   <div class="top">
@@ -45,6 +51,11 @@ header{background:var(--red);color:#fff;padding:14px 16px 18px}
     <div><b>٢. أضف</b>اضغط + على العبوة التي تريدها</div>
     <div><b>٣. اطلب</b>أرسل طلبك كاملاً عبر واتساب</div>
   </div>
+  <a class="trade" id="trade" href="#" target="_blank" rel="noopener">
+    <span class="ic" aria-hidden="true">🏪</span>
+    <span class="tx"><b>أنا تاجر وبدي أسعار الجملة</b><span>لأصحاب المحلات والسوبرماركت: تواصل معنا مباشرة على واتساب</span></span>
+    <span class="go">واتساب</span>
+  </a>
 </header>
 
 <style>
@@ -201,6 +212,7 @@ $('clr').addEventListener('click',()=>{$('q').value='';render();$('q').focus()})
 $('view').addEventListener('click',()=>{pxc('ViewOrder',{num_items:lines().reduce((a,b)=>a+b.q,0)});try{$('dlg').showModal()}catch(e){$('dlg').setAttribute('open','')}});
 $('close').addEventListener('click',()=>$('dlg').close());
 const waClick=()=>{clearTimeout(rT);const L=lines();if(L.length){px('InitiateCheckout',{value:+L.reduce((a,b)=>a+b.o.p*b.q,0).toFixed(2),currency:'JOD',num_items:L.reduce((a,b)=>a+b.q,0),content_ids:L.map(l=>String(l.o.id)),content_type:'product'})}else{px('Contact')}};
+{const R='\u200F';const tm=[R+'مرحباً مطاحن البرق',R+'أنا تاجر وبدي أسعار الجملة.','',R+'اسم المحل: ',R+'المنطقة: ',R+'الأصناف اللي بتهمني: '].join('\n');$('trade').href='https://wa.me/'+WA+'?text='+encodeURIComponent(tm);$('trade').addEventListener('click',()=>{px('Contact',{content_category:'wholesale'});pxc('WholesaleInquiry')});}
 $('wa').addEventListener('click',waClick);$('wa2').addEventListener('click',waClick);$('list').addEventListener('click',e=>{if(e.target.closest('.empty a'))px('Contact')});
 addEventListener('claude:export',e=>e.detail.setRows('#list',D.map(o=>({'الصنف':o.n,'العبوة':unitTxt(o),'السعر':money(o.p)}))));
 render();
