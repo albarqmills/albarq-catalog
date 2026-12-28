@@ -19,7 +19,7 @@ button,input{font:inherit;color:inherit}
 </style>
 <script>
 !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
-fbq('init','29084270347916901');fbq('track','PageView');
+fbq('set','autoConfig',false,'29084270347916901');fbq('init','29084270347916901');fbq('track','PageView');
 </script>
 <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=29084270347916901&ev=PageView&noscript=1" alt=""></noscript>
 </head>
@@ -36,6 +36,8 @@ header{background:var(--red);color:#fff;padding:14px 16px 18px}
 .trade .tx{flex:1;line-height:1.35}
 .trade .tx b{display:block;font-size:16px;color:var(--red)}
 .trade .tx span{font-size:13px;color:#4b5a52}
+.ship{max-width:760px;margin:10px auto 0;font-size:14px;font-weight:700;text-align:center}
+.ship[hidden]{display:none}
 .trade .go{flex:none;background:var(--wa);color:#fff;border-radius:10px;padding:8px 12px;font-weight:800;font-size:14px;white-space:nowrap}
 </style>
 <header>
@@ -48,6 +50,7 @@ header{background:var(--red);color:#fff;padding:14px 16px 18px}
     <span class="tx"><b>أنا تاجر وبدي أسعار الجملة</b><span>لأصحاب المحلات والسوبرماركت: تواصل معنا مباشرة على واتساب</span></span>
     <span class="go">واتساب</span>
   </a>
+  <p class="ship" id="ship" hidden></p>
 </header>
 
 <style>
@@ -123,7 +126,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .dh{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)}
 .dh h3{margin:0}
 .dh button{width:44px;height:44px;border:0;background:var(--line);border-radius:50%;cursor:pointer;font-size:18px}
-#lines{padding:6px 16px;max-height:55vh;overflow:auto}
+#lines{padding:6px 16px;max-height:32vh;overflow:auto}
 .go-body{padding:14px 16px 16px;display:grid;gap:12px}
 .go-body p{margin:0;font-size:16px}
 .go-steps{margin:0;padding:0;list-style:none;display:grid;gap:10px;counter-reset:g}
@@ -142,6 +145,15 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .df{padding:12px 16px;border-top:1px solid var(--line);display:grid;gap:10px}
 .df .tot{display:flex;justify-content:space-between;font-weight:800;font-size:17px}
 .df .wa{width:100%}
+.area{display:grid;gap:6px;font-weight:700}
+.area[hidden]{display:none}
+.area input{font:inherit;color:inherit;width:100%;height:50px;border:2px solid var(--green);border-radius:12px;background:var(--card);padding:0 12px}
+.area.miss input{border-color:var(--red)}
+.area select{font:inherit;color:inherit;width:100%;height:50px;border:2px solid var(--green);border-radius:12px;background:var(--card);padding:0 12px}
+.area.miss select{border-color:var(--red)}
+.area.miss::after{content:attr(data-miss);color:var(--red);font-size:14px}
+.df .row{display:flex;justify-content:space-between;font-size:15px}
+.df .row[hidden]{display:none}
 </style>
 <div class="order" id="order"><div>
   <div class="sum" id="sum">لم تُضف أصنافاً بعد<br><small>أو اسألنا مباشرة على واتساب</small></div>
@@ -155,8 +167,13 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   <div class="dh"><h3>طلبي</h3><button id="close" aria-label="إغلاق">✕</button></div>
   <div id="lines"></div>
   <div class="df">
-    <div class="tot"><span>المجموع التقريبي</span><span id="tot"></span></div>
-    <small class="note">السعر النهائي والتوصيل يتأكدان معك على واتساب.</small>
+    <label class="area" id="areaBox" data-miss="اختر منطقتك حتى نحسب التوصيل" hidden>منطقة التوصيل<select id="area"></select></label>
+    <label class="area" id="whoBox" data-miss="اكتب اسمك حتى نجهز الطلب">الاسم<input id="who" type="text" maxlength="60"></label>
+    <label class="area" id="whereBox" data-miss="اكتب عنوانك حتى يوصلك الطلب">العنوان بالتفصيل<input id="where" type="text" maxlength="160" placeholder="الحي، الشارع، رقم البناية"></label>
+    <div class="row" id="rowP" hidden><span>المنتجات</span><span id="sub"></span></div>
+    <div class="row" id="rowD" hidden><span>التوصيل</span><span id="fee"></span></div>
+    <div class="tot"><span id="totL">المجموع التقريبي</span><span id="tot"></span></div>
+    <small class="note" id="totN">السعر النهائي والتوصيل يتأكدان معك على واتساب.</small>
     <a class="wa" id="wa2" href="#" target="_blank" rel="noopener">أرسل الطلب عبر واتساب</a>
   </div>
 </dialog>
@@ -197,6 +214,15 @@ const order=TYPES.map(t=>t[0]);byName.forEach(a=>a.sort((x,y)=>order.indexOf(x.t
 let cart={};try{cart=JSON.parse(localStorage.getItem('albarq_cart')||'{}')}catch(e){}
 for(const id in cart)if(!D[id]||!sold(D[id]))delete cart[id];
 let type='all';
+// Delivery fee by area, in JOD. While the list is empty the page works without delivery.
+const AREAS=[{"n":"عمان","p":2,"d":"","g":"عمان"},{"n":"الزرقاء","p":2.5,"d":"","g":"الزرقاء"},{"n":"الرصيفة","p":2.5,"d":"","g":"الزرقاء"},{"n":"الظليل","p":2.5,"d":"","g":"الزرقاء"},{"n":"الهاشمية","p":2.5,"d":"","g":"الزرقاء"},{"n":"السلط","p":2.5,"d":"","g":"السلط"},{"n":"مادبا","p":2.5,"d":"","g":"مادبا"},{"n":"القسطل","p":2.5,"d":"","g":"مادبا"},{"n":"الجيزة","p":2.5,"d":"","g":"مادبا"},{"n":"زيزيا","p":2.5,"d":"","g":"مادبا"},{"n":"إربد وقراها","p":2.5,"d":"","g":"الشمال"},{"n":"الرمثا","p":2.5,"d":"","g":"الشمال"},{"n":"جرش","p":2.5,"d":"","g":"الشمال"},{"n":"عجلون","p":2.5,"d":"","g":"الشمال"},{"n":"المفرق","p":2.5,"d":"","g":"الشمال"},{"n":"الكرك","p":2.75,"d":"","g":"الجنوب"},{"n":"الطفيلة","p":2.75,"d":"","g":"الجنوب"},{"n":"معان","p":2.75,"d":"","g":"الجنوب"},{"n":"الشوبك","p":2.75,"d":"","g":"الجنوب"},{"n":"وادي موسى","p":2.75,"d":"","g":"الجنوب"},{"n":"البتراء","p":2.75,"d":"","g":"الجنوب"},{"n":"العقبة","p":2.75,"d":"","g":"الجنوب"},{"n":"البحر الميت","p":3,"d":"السبت والاثنين والأربعاء","g":"الأغوار"},{"n":"الأغوار الشمالية","p":3,"d":"السبت والاثنين والأربعاء","g":"الأغوار"},{"n":"الأغوار الجنوبية","p":3,"d":"السبت والاثنين والأربعاء","g":"الأغوار"},{"n":"الشونة الشمالية","p":3,"d":"السبت والاثنين والأربعاء","g":"الأغوار"},{"n":"الشونة الجنوبية","p":3,"d":"السبت والاثنين والأربعاء","g":"الأغوار"},{"n":"دير علا","p":3,"d":"السبت والاثنين والأربعاء","g":"الأغوار"},{"n":"وادي عربة","p":3,"d":"الثلاثاء فقط","g":"وادي عربة"},{"n":"الجفر","p":3,"d":"الأربعاء فقط","g":"البادية الجنوبية"},{"n":"الديسة","p":3,"d":"الأربعاء فقط","g":"البادية الجنوبية"},{"n":"وادي رم","p":3,"d":"الأربعاء فقط","g":"البادية الجنوبية"},{"n":"الأزرق","p":3,"d":"الأربعاء فقط","g":"الأزرق"}];
+const OTHER='منطقة أخرى';
+let area='';try{area=localStorage.getItem('albarq_area')||''}catch(e){}
+if(area!==OTHER&&!AREAS.some(a=>a.n===area))area='';
+const place=()=>AREAS.find(a=>a.n===area),fee=()=>place()?.p,days=()=>place()?.d||'يومياً';
+// Name and address stay in this tab: never in a link before the press, so the pixel cannot read them there.
+let who='',where='';try{who=sessionStorage.getItem('albarq_who')||'';where=sessionStorage.getItem('albarq_where')||''}catch(e){}
+const missing=()=>!lines().length?[]:[AREAS.length&&!area?'area':'',who.trim().length<2?'who':'',where.trim().length<4?'where':''].filter(Boolean);
 const $=id=>document.getElementById(id);
 const px=(ev,p)=>{try{window.fbq&&fbq('track',ev,p)}catch(e){}};let sT;
 const pxc=(ev,p)=>{try{window.fbq&&fbq('trackCustom',ev,p)}catch(e){}};
@@ -227,15 +253,18 @@ function render(){
   renderOrder();
 }
 function lines(){return Object.entries(cart).filter(([,q])=>q>0).map(([id,q])=>({o:D[id],q}))}
-function msg(){const R='\u200F';const L=lines();if(!L.length)return R+'مرحباً مطاحن البرق\n'+R+'عندي استفسار عن منتجاتكم.';let t=0,n=0;const cur=v=>(+v).toFixed(2).replace(/\.?0+$/,'')+' دينار';const rows=L.map(({o,q},i)=>{t+=o.p*q;n+=q;return [R+'*'+(i+1)+'. '+o.n+'*',R+'العبوة: '+unitTxt(o),R+'الكمية: '+q,R+'السعر: '+cur(o.p*q)].join('\n')});return [R+'مرحباً مطاحن البرق',R+'حابب أطلب الأصناف التالية:','',rows.join('\n\n'),'',R+'━━━━━━━━━━',R+'*عدد العبوات:* '+n,R+'*المجموع التقريبي:* '+cur(t),R+'━━━━━━━━━━','',R+'الاسم: ',R+'المنطقة / العنوان: ',R+'ملاحظات: '].join('\n')}
+function msg(full){const R='\u200F';const L=lines();if(!L.length)return R+'مرحباً مطاحن البرق\n'+R+'عندي استفسار عن منتجاتكم.';let t=0,n=0;const cur=v=>(+v).toFixed(2).replace(/\.?0+$/,'')+' دينار';const rows=L.map(({o,q},i)=>{t+=o.p*q;n+=q;return [R+'*'+(i+1)+'. '+o.n+'*',R+'العبوة: '+unitTxt(o),R+'الكمية: '+q,R+'السعر: '+cur(o.p*q)].join('\n')});return [R+'مرحباً مطاحن البرق',R+'حابب أطلب الأصناف التالية:','',rows.join('\n\n'),'',R+'━━━━━━━━━━',R+'*عدد العبوات:* '+n,...(fee()===undefined?[R+'*المجموع التقريبي:* '+cur(t),...(area?[R+'*التوصيل:* حسب المنطقة']:[])]:[R+'*المنتجات:* '+cur(t),R+'*التوصيل إلى '+area+':* '+(fee()?cur(fee()):'مجاني'),R+'*المجموع شامل التوصيل:* '+cur(t+fee()),R+'*أيام التوصيل:* '+days()]),R+'━━━━━━━━━━','',...(full?[R+'*الاسم:* '+who.trim(),...(area?[R+'*المنطقة:* '+area]:[]),R+'*العنوان:* '+where.trim()]:[])].join('\n')}
 function renderOrder(){
   try{localStorage.setItem('albarq_cart',JSON.stringify(cart))}catch(e){}
   const L=lines();const n=L.reduce((a,b)=>a+b.q,0);const t=L.reduce((a,b)=>a+b.o.p*b.q,0);
-  $('sum').innerHTML=n?`<b>${n} عبوة</b> · ${money(t)}<br><small>تقريبي، يتأكد على واتساب</small>`:'لم تُضف أصنافاً بعد<br><small>أو اسألنا مباشرة على واتساب</small>';
+  $('sum').innerHTML=n?`<b>${n} عبوة</b> · ${money(t+(fee()||0))}<br><small>${fee()===undefined?'تقريبي، يتأكد على واتساب':'شامل التوصيل إلى '+esc(area)}</small>`:'لم تُضف أصنافاً بعد<br><small>أو اسألنا مباشرة على واتساب</small>';
   $('view').hidden=!n;$('watxt').textContent=n?'أرسل طلبك على واتساب ('+n+')':'واتساب';$('order').classList.toggle('has',!!n);
   const href='https://wa.me/'+WA+'?text='+encodeURIComponent(msg());$('wa').href=href;$('wa2').href=href;
   $('lines').innerHTML=L.map(({o,q})=>`<div class="opt"><div class="t"><b>${esc(o.n)}</b><small>${esc(unitTxt(o))} · ${money(o.p)}</small></div><div class="qty"><button data-m="${o.id}" aria-label="إنقاص">−</button><span>${q}</span><button data-a="${o.id}" aria-label="زيادة">+</button></div></div>`).join('')||'<p class="empty">طلبك فاضي</p>';
-  $('tot').textContent=money(t);
+  const f=fee(),known=f!==undefined;
+  $('rowP').hidden=$('rowD').hidden=!known;$('sub').textContent=money(t);$('fee').textContent=f?money(f):'مجاني';
+  $('tot').textContent=money(t+(f||0));$('totL').textContent=known?'المجموع شامل التوصيل':'المجموع التقريبي';
+  $('totN').textContent=known?'أيام التوصيل إلى '+area+': '+days()+'. نؤكد الطلب معك على واتساب.':'السعر النهائي والتوصيل يتأكدان معك على واتساب.';
 }
 document.addEventListener('click',e=>{
   const a=e.target.closest('[data-a]'),m=e.target.closest('[data-m]'),ch=e.target.closest('[data-t]');
@@ -245,27 +274,41 @@ document.addEventListener('click',e=>{
 });
 $('q').addEventListener('input',()=>{render();clearTimeout(sT);const v=$('q').value.trim();if(v.length>1)sT=setTimeout(()=>px('Search',{search_string:v}),1200)});
 $('clr').addEventListener('click',()=>{$('q').value='';render();$('q').focus()});
-$('view').addEventListener('click',()=>{pxc('ViewOrder',{num_items:lines().reduce((a,b)=>a+b.q,0)});try{$('dlg').showModal()}catch(e){$('dlg').setAttribute('open','')}});
+const openOrder=()=>{pxc('ViewOrder',{num_items:lines().reduce((a,b)=>a+b.q,0)});if(!$('dlg').open)try{$('dlg').showModal()}catch(e){$('dlg').setAttribute('open','')}};
+$('view').addEventListener('click',openOrder);
+$('areaBox').hidden=$('ship').hidden=!AREAS.length;
+if(AREAS.length){const ps=AREAS.map(a=>a.p);$('ship').textContent='🚚 توصيل لكل المحافظات: من '+money(Math.min(...ps))+' إلى '+money(Math.max(...ps))+' حسب منطقتك'}
+$('area').innerHTML='<option value="">اختر منطقتك</option>'+[...new Set(AREAS.map(a=>a.g))].map(g=>`<optgroup label="${esc(g)}">`+AREAS.filter(a=>a.g===g).map(a=>`<option value="${esc(a.n)}">${esc(a.n)} (${money(a.p)})</option>`).join('')+'</optgroup>').join('')+`<option value="${OTHER}">${OTHER}</option>`;
+$('area').value=area;
+$('area').addEventListener('change',()=>{area=$('area').value;$('areaBox').classList.remove('miss');try{localStorage.setItem('albarq_area',area)}catch(e){}renderOrder()});
+// An order needs the area, name and address first, so its message is complete.
+const askInfo=e=>{const m=missing();if(!m.length)return false;e.preventDefault();e.stopPropagation();if(!$('dlg').open)openOrder();m.forEach(id=>$(id+'Box').classList.add('miss'));$(m[0]).focus();return true};
+$('who').value=who;$('where').value=where;
+$('who').addEventListener('input',()=>{who=$('who').value;$('whoBox').classList.remove('miss');try{sessionStorage.setItem('albarq_who',who)}catch(e){}});
+$('where').addEventListener('input',()=>{where=$('where').value;$('whereBox').classList.remove('miss');try{sessionStorage.setItem('albarq_where',where)}catch(e){}});
+const waUrl=t=>'https://wa.me/'+WA+'?text='+encodeURIComponent(t);
+// The full address goes into the link only while the browser follows it, then comes out again.
+const follow=(e,url)=>{const a=e.currentTarget,h=a.href;e.stopPropagation();a.href=url;setTimeout(()=>{a.href=h},0)};
+const UA=navigator.userAgent,IAB=/FBAN|FBAV|FB_IAB|Instagram/.test(UA)||/[?&]wa=test\b/.test(location.search),ANDROID=/Android/.test(UA);
 $('close').addEventListener('click',()=>$('dlg').close());
-const waClick=()=>{clearTimeout(rT);const L=lines();if(L.length){px('InitiateCheckout',{value:+L.reduce((a,b)=>a+b.o.p*b.q,0).toFixed(2),currency:'JOD',num_items:L.reduce((a,b)=>a+b.q,0),content_ids:L.map(l=>String(l.o.id)),content_type:'product'})}else{px('Contact')}};
+const waClick=e=>{if(askInfo(e))return;clearTimeout(rT);const L=lines();if(L.length){px('InitiateCheckout',{value:+L.reduce((a,b)=>a+b.o.p*b.q,0).toFixed(2),currency:'JOD',num_items:L.reduce((a,b)=>a+b.q,0),content_ids:L.map(l=>String(l.o.id)),content_type:'product'});if(!IAB)follow(e,waUrl(msg(true)))}else{px('Contact')}};
 {const R='\u200F';const tm=[R+'مرحباً مطاحن البرق',R+'أنا تاجر وبدي أسعار الجملة.','',R+'اسم المحل: ',R+'المنطقة: ',R+'الأصناف اللي بتهمني: '].join('\n');$('trade').href='https://wa.me/'+WA+'?text='+encodeURIComponent(tm);$('trade').addEventListener('click',()=>{px('Contact',{content_category:'wholesale'});pxc('WholesaleInquiry')});}
 $('wa').addEventListener('click',waClick);$('wa2').addEventListener('click',waClick);$('list').addEventListener('click',e=>{if(e.target.closest('.empty a'))px('Contact')});
 // Facebook and Instagram open links in their own browser, which asks before leaving to WhatsApp.
 // There we explain the next step first. Every other browser keeps the plain wa.me link.
-{const UA=navigator.userAgent,IAB=/FBAN|FBAV|FB_IAB|Instagram/.test(UA)||/[?&]wa=test\b/.test(location.search),ANDROID=/Android/.test(UA);
-let text='',tapped=0;
+{let text='',tapped=0;
 document.addEventListener('click',e=>{
   const a=e.target.closest('a[href^="https://wa.me/"]');
   if(!IAB||!a||a.closest('#go'))return;
   e.preventDefault();
-  text=new URL(a.href).searchParams.get('text')||'';
-  $('goWeb').href=a.href;
-  $('goWa').href=ANDROID?'whatsapp://send?phone='+WA+'&text='+encodeURIComponent(text):a.href;
+  text=a.id==='wa'||a.id==='wa2'?msg(true):new URL(a.href).searchParams.get('text')||'';
+  $('goWeb').href=$('goWa').href='https://wa.me/'+WA;
   $('goCopy').textContent='انسخ الرسالة';
-  try{$('go').showModal()}catch(_){location.href=a.href}
+  try{$('go').showModal()}catch(_){location.href=waUrl(text)}
 });
 $('goX').addEventListener('click',()=>$('go').close());
-$('goWa').addEventListener('click',()=>{tapped=ANDROID?Date.now():0;pxc('WhatsAppContinue')});
+$('goWa').addEventListener('click',e=>{tapped=ANDROID?Date.now():0;pxc('WhatsAppContinue');follow(e,ANDROID?'whatsapp://send?phone='+WA+'&text='+encodeURIComponent(text):waUrl(text))});
+$('goWeb').addEventListener('click',e=>follow(e,waUrl(text)));
 // The page is hidden only when another app takes over, so this counts real openings (Android).
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&tapped&&Date.now()-tapped<20000){tapped=0;pxc('WhatsAppOpened')}});
 $('goCopy').addEventListener('click',async()=>{let ok=false;
