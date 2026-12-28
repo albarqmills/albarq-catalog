@@ -127,16 +127,8 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .dh h3{margin:0}
 .dh button{width:44px;height:44px;border:0;background:var(--line);border-radius:50%;cursor:pointer;font-size:18px}
 #lines{padding:6px 16px;max-height:32vh;overflow:auto}
-.go-body{padding:14px 16px 16px;display:grid;gap:12px}
-.go-body p{margin:0;font-size:16px}
-.go-steps{margin:0;padding:0;list-style:none;display:grid;gap:10px;counter-reset:g}
-.go-steps li{counter-increment:g;display:flex;gap:10px;align-items:flex-start;font-size:16px;line-height:1.5}
-.go-steps li::before{content:counter(g);flex:none;width:28px;height:28px;border-radius:50%;background:var(--red);color:#fff;font-weight:800;display:grid;place-items:center;font-size:15px}
-.go-body .wa{height:56px;font-size:18px}
-.mock{direction:ltr;text-align:left;background:#fff;color:#111;border:1px solid #cfcfcf;border-radius:8px;padding:10px 14px;font:14px/1.4 Arial,sans-serif;margin-top:6px}
-.mock div{display:flex;justify-content:flex-end;gap:18px;margin-top:8px;font-weight:700;align-items:center}
-.mock i{font-style:normal;color:#777}
-.mock em{font-style:normal;border:2.5px solid var(--red);border-radius:8px;padding:3px 8px}
+.hint{margin:0;font-size:14px;line-height:1.5;text-align:center}
+.hint[hidden],.go-alt[hidden]{display:none}
 .go-alt{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:8px}
 .go-alt b{font-size:15px}
 .go-alt div{display:flex;flex-wrap:wrap;gap:8px}
@@ -175,20 +167,9 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
     <div class="tot"><span id="totL">المجموع التقريبي</span><span id="tot"></span></div>
     <small class="note" id="totN">السعر النهائي والتوصيل يتأكدان معك على واتساب.</small>
     <a class="wa" id="wa2" href="#" target="_blank" rel="noopener">أرسل الطلب عبر واتساب</a>
-  </div>
-</dialog>
-
-<dialog id="go" aria-labelledby="goH">
-  <div class="dh"><h3 id="goH">باقي خطوة ويوصلنا طلبك</h3><button id="goX" aria-label="إغلاق">✕</button></div>
-  <div class="go-body">
-    <ol class="go-steps">
-      <li><div>إذا ظهرت رسالة بالإنجليزي، اضغط <b dir="ltr">CONTINUE</b>
-        <div class="mock" aria-hidden="true">You're leaving our app<div><i>GO BACK</i><em>CONTINUE</em></div></div></div></li>
-      <li><div>في واتساب، اضغط <b>زر الإرسال</b> حتى توصلنا الرسالة</div></li>
-    </ol>
-    <a class="wa" id="goWa" href="#">افتح واتساب</a>
-    <div class="go-alt"><b>ما فتح واتساب؟</b>
-      <div><a id="goWeb" href="#" target="_blank" rel="noopener">جرّب رابطاً آخر</a><button id="goCopy" type="button">انسخ الرسالة</button><a id="goTel" href="tel:+962796560716">اتصل بنا<br><span dir="ltr">079 656 0716</span></a></div>
+    <p class="hint" id="hint" hidden>إذا ظهرت رسالة بالإنجليزي اضغط <b dir="ltr">CONTINUE</b>، ثم اضغط إرسال في واتساب.</p>
+    <div class="go-alt" id="alt" hidden><b>ما فتح واتساب؟</b>
+      <div><a id="goWeb" href="#" target="_blank" rel="noopener">جرّب رابطاً آخر</a><button id="goCopy" type="button">انسخ الطلب</button><a href="tel:+962796560716">اتصل بنا</a></div>
     </div>
   </div>
 </dialog>
@@ -229,7 +210,7 @@ const pxc=(ev,p)=>{try{window.fbq&&fbq('trackCustom',ev,p)}catch(e){}};
 let tT,rT,reminded=false;
 const toast=h=>{const el=$('toast');el.innerHTML=h;el.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>el.classList.remove('on'),2600)};
 const pulse=()=>{const w=$('wa');w.classList.remove('pulse');void w.offsetWidth;w.classList.add('pulse')};
-const armReminder=()=>{clearTimeout(rT);if(reminded)return;rT=setTimeout(()=>{if(lines().length){reminded=true;toast('🛒 <b>طلبك جاهز</b><br>ابعته على واتساب بكبسة من الزر الأخضر تحت');pulse()}},60000)};
+const armReminder=()=>{clearTimeout(rT);if(reminded)return;rT=setTimeout(()=>{if(lines().length){reminded=true;toast('🛒 <b>طلبك جاهز</b><br>كمّله من الزر تحت وابعته على واتساب');pulse()}},60000)};
 $('chips').innerHTML=TYPES.filter(t=>t[0]==='all'||D.some(o=>o.t===t[0])).map(t=>`<button data-t="${esc(t[0])}" aria-pressed="${t[0]==='all'}">${esc(t[1])}</button>`).join('');
 const optHTML=o=>{const q=cart[o.id]||0;return `<div class="opt"><div class="t">${esc(unitTxt(o))}${o.note?`<small>${esc(o.note)}</small>`:''}</div><div class="p">${money(o.p)}</div>${q?`<div class="qty"><button data-m="${o.id}" aria-label="إنقاص">−</button><span>${q}</span><button data-a="${o.id}" aria-label="زيادة">+</button></div>`:`<button class="add" data-a="${o.id}" aria-label="أضف ${esc(o.n)} ${esc(unitTxt(o))}">+</button>`}</div>`};
 const cardHTML=(n,opts)=>`<div class="card"><h3>${esc(n)}</h3>${opts.map(optHTML).join('')}</div>`;
@@ -258,7 +239,7 @@ function renderOrder(){
   try{localStorage.setItem('albarq_cart',JSON.stringify(cart))}catch(e){}
   const L=lines();const n=L.reduce((a,b)=>a+b.q,0);const t=L.reduce((a,b)=>a+b.o.p*b.q,0);
   $('sum').innerHTML=n?`<b>${n} عبوة</b> · ${money(t+(fee()||0))}<br><small>${fee()===undefined?'تقريبي، يتأكد على واتساب':'شامل التوصيل إلى '+esc(area)}</small>`:'لم تُضف أصنافاً بعد<br><small>أو اسألنا مباشرة على واتساب</small>';
-  $('view').hidden=!n;$('watxt').textContent=n?'أرسل طلبك على واتساب ('+n+')':'واتساب';$('order').classList.toggle('has',!!n);
+  $('view').hidden=!n;$('watxt').textContent=n?'أكمل الطلب ('+n+')':'واتساب';$('order').classList.toggle('has',!!n);
   const href='https://wa.me/'+WA+'?text='+encodeURIComponent(msg());$('wa').href=href;$('wa2').href=href;
   $('lines').innerHTML=L.map(({o,q})=>`<div class="opt"><div class="t"><b>${esc(o.n)}</b><small>${esc(unitTxt(o))} · ${money(o.p)}</small></div><div class="qty"><button data-m="${o.id}" aria-label="إنقاص">−</button><span>${q}</span><button data-a="${o.id}" aria-label="زيادة">+</button></div></div>`).join('')||'<p class="empty">طلبك فاضي</p>';
   const f=fee(),known=f!==undefined;
@@ -268,7 +249,7 @@ function renderOrder(){
 }
 document.addEventListener('click',e=>{
   const a=e.target.closest('[data-a]'),m=e.target.closest('[data-m]'),ch=e.target.closest('[data-t]');
-  if(a){const o=D[a.dataset.a];cart[a.dataset.a]=(cart[a.dataset.a]||0)+1;px('AddToCart',{content_name:o.n+' – '+unitTxt(o),content_type:'product',content_ids:[String(o.id)],value:o.p,currency:'JOD'});render();if(!a.closest('dialog')){toast('✓ <b>انضاف للطلب:</b> '+esc(o.n)+'<br>لما تخلص اضغط «أرسل طلبك على واتساب»');pulse();armReminder()}}
+  if(a){const o=D[a.dataset.a];cart[a.dataset.a]=(cart[a.dataset.a]||0)+1;px('AddToCart',{content_name:o.n+' – '+unitTxt(o),content_type:'product',content_ids:[String(o.id)],value:o.p,currency:'JOD'});render();if(!a.closest('dialog')){toast('✓ <b>انضاف للطلب:</b> '+esc(o.n)+'<br>لما تخلص اضغط «أكمل الطلب»');pulse();armReminder()}}
   else if(m){cart[m.dataset.m]=Math.max(0,(cart[m.dataset.m]||0)-1);if(!cart[m.dataset.m])delete cart[m.dataset.m];render()}
   else if(ch){const inList=ch.closest('#list');type=ch.dataset.t;document.querySelectorAll('#chips button').forEach(b=>{const on=b.dataset.t===type;b.setAttribute('aria-pressed',on);if(on)b.scrollIntoView({block:'nearest',inline:'center'})});render();if(inList)$('list').scrollIntoView()}
 });
@@ -287,35 +268,26 @@ $('who').value=who;$('where').value=where;
 $('who').addEventListener('input',()=>{who=$('who').value;$('whoBox').classList.remove('miss');try{sessionStorage.setItem('albarq_who',who)}catch(e){}});
 $('where').addEventListener('input',()=>{where=$('where').value;$('whereBox').classList.remove('miss');try{sessionStorage.setItem('albarq_where',where)}catch(e){}});
 const waUrl=t=>'https://wa.me/'+WA+'?text='+encodeURIComponent(t);
-// The full address goes into the link only while the browser follows it, then comes out again.
-const follow=(e,url)=>{const a=e.currentTarget,h=a.href;e.stopPropagation();a.href=url;setTimeout(()=>{a.href=h},0)};
 const UA=navigator.userAgent,IAB=/FBAN|FBAV|FB_IAB|Instagram/.test(UA)||/[?&]wa=test\b/.test(location.search),ANDROID=/Android/.test(UA);
 $('close').addEventListener('click',()=>$('dlg').close());
-const waClick=e=>{if(askInfo(e))return;clearTimeout(rT);const L=lines();if(L.length){px('InitiateCheckout',{value:+L.reduce((a,b)=>a+b.o.p*b.q,0).toFixed(2),currency:'JOD',num_items:L.reduce((a,b)=>a+b.q,0),content_ids:L.map(l=>String(l.o.id)),content_type:'product'});if(!IAB)follow(e,waUrl(msg(true)))}else{px('Contact')}};
+// Facebook and Instagram on Android open the app only through its own scheme and in the same tab.
+// The full text goes into the link only while the browser follows it, then comes out again.
+let tapped=0;
+const openWa=(a,text)=>{const h=a.href;if(IAB)a.removeAttribute('target');a.href=IAB&&ANDROID?'whatsapp://send?phone='+WA+'&text='+encodeURIComponent(text):waUrl(text);tapped=ANDROID?Date.now():0;setTimeout(()=>{a.href=h},0)};
+// With items in it, the bar button leads to the form. Only the form's own button sends an order.
+const barClick=e=>{if(!lines().length){px('Contact');return}e.preventDefault();e.stopPropagation();openOrder()};
+const sendOrder=e=>{if(!lines().length){px('Contact');return}if(askInfo(e))return;clearTimeout(rT);const L=lines();px('InitiateCheckout',{value:+L.reduce((a,b)=>a+b.o.p*b.q,0).toFixed(2),currency:'JOD',num_items:L.reduce((a,b)=>a+b.q,0),content_ids:L.map(l=>String(l.o.id)),content_type:'product'});e.stopPropagation();openWa($('wa2'),msg(true));$('goCopy').textContent='انسخ الطلب';$('alt').hidden=false};
+$('hint').hidden=!IAB;
 {const R='\u200F';const tm=[R+'مرحباً مطاحن البرق',R+'أنا تاجر وبدي أسعار الجملة.','',R+'اسم المحل: ',R+'المنطقة: ',R+'الأصناف اللي بتهمني: '].join('\n');$('trade').href='https://wa.me/'+WA+'?text='+encodeURIComponent(tm);$('trade').addEventListener('click',()=>{px('Contact',{content_category:'wholesale'});pxc('WholesaleInquiry')});}
-$('wa').addEventListener('click',waClick);$('wa2').addEventListener('click',waClick);$('list').addEventListener('click',e=>{if(e.target.closest('.empty a'))px('Contact')});
-// Facebook and Instagram open links in their own browser, which asks before leaving to WhatsApp.
-// There we explain the next step first. Every other browser keeps the plain wa.me link.
-{let text='',tapped=0;
-document.addEventListener('click',e=>{
-  const a=e.target.closest('a[href^="https://wa.me/"]');
-  if(!IAB||!a||a.closest('#go'))return;
-  e.preventDefault();
-  text=a.id==='wa'||a.id==='wa2'?msg(true):new URL(a.href).searchParams.get('text')||'';
-  $('goWeb').href=$('goWa').href='https://wa.me/'+WA;
-  $('goCopy').textContent='انسخ الرسالة';
-  try{$('go').showModal()}catch(_){location.href=waUrl(text)}
-});
-$('goX').addEventListener('click',()=>$('go').close());
-$('goWa').addEventListener('click',e=>{tapped=ANDROID?Date.now():0;pxc('WhatsAppContinue');follow(e,ANDROID?'whatsapp://send?phone='+WA+'&text='+encodeURIComponent(text):waUrl(text))});
-$('goWeb').addEventListener('click',e=>follow(e,waUrl(text)));
+$('wa').addEventListener('click',barClick);$('wa2').addEventListener('click',sendOrder);$('list').addEventListener('click',e=>{if(e.target.closest('.empty a'))px('Contact')});
+if(IAB)document.addEventListener('click',e=>{const a=e.target.closest('a[href^="https://wa.me/"]');if(a)openWa(a,new URL(a.href).searchParams.get('text')||'')});
+$('goWeb').addEventListener('click',e=>{if(askInfo(e))return;e.stopPropagation();const a=$('goWeb');a.href=waUrl(msg(true));setTimeout(()=>{a.href='#'},0)});
 // The page is hidden only when another app takes over, so this counts real openings (Android).
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&tapped&&Date.now()-tapped<20000){tapped=0;pxc('WhatsAppOpened')}});
-$('goCopy').addEventListener('click',async()=>{let ok=false;
+$('goCopy').addEventListener('click',async()=>{const text=msg(true);let ok=false;
   try{await navigator.clipboard.writeText(text);ok=true}catch(_){
-    const t=document.createElement('textarea');t.value=text;$('go').append(t);t.select();try{ok=document.execCommand('copy')}catch(_){}t.remove()}
-  $('goCopy').textContent=ok?'تم النسخ، الصقها بواتساب':'ما زبط النسخ، اتصل بنا'});
-}
+    const t=document.createElement('textarea');t.value=text;$('dlg').append(t);t.select();try{ok=document.execCommand('copy')}catch(_){}t.remove()}
+  $('goCopy').textContent=ok?'تم النسخ، الصقه بواتساب':'ما زبط النسخ، اتصل بنا'});
 addEventListener('claude:export',e=>e.detail.setRows('#list',D.filter(sold).map(o=>({'الصنف':o.n,'العبوة':unitTxt(o),'السعر':money(o.p)}))));
 render();
 }
